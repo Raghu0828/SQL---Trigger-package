@@ -1,0 +1,32 @@
+//sql
+create TRIGGER NoteTrigger ON legal
+AFTER UPDATE
+AS
+BEGIN
+UPDATE leg set leg.snote = 'DO NOT CORRESPOND WITH TENANT'
+FROM legal leg
+inner join inserted i on i.hmy=leg.hmy
+where leg.sid4 = 'Yes'
+
+UPDATE  mm set mm.stext = 'DO NOT CORRESPOND WITH TENANT'
+FROM memo mm
+INNER JOIN inserted leg on mm.hfilercd=leg.htenant                     /* inserted is the temporary table that stores the affected data */
+where 1=1
+AND leg.sid4 = 'Yes'
+and mm.iField >= 1
+AND mm.iFileType = 1
+
+UPDATE leg set leg.snote = ' '
+FROM legal leg
+inner join inserted i on i.hmy=leg.hmy
+where leg.sid4 <> 'Yes'
+
+UPDATE  mm set mm.stext = ' '
+FROM memo mm
+INNER JOIN inserted leg on mm.hfilercd=leg.htenant
+where 1=1
+AND leg.sid4 <>  'Yes'
+and mm.iField >= 1
+AND mm.iFileType = 1
+end
+//end sql
